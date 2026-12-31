@@ -1,0 +1,13 @@
+name = "harnessdrift-index"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "harnessdrift-index-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+K_ANONYMITY = "5"
+MAX_SUBMISSIONS_PER_INSTALL_PER_DAY = "20"
+TRIM_FRACTION = "0.10"

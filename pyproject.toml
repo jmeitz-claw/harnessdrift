@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harnessdrift"
+version = "1.1.0"
+description = "Detect and attribute behavioral drift in coding-agent session logs (harness vs model vs config vs server-side)."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Jon Meitz"}]
+keywords = ["ai-agents", "claude-code", "codex", "opencode", "drift", "evals", "observability"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+harnessdrift = "harnessdrift.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["harnessdrift*"]
