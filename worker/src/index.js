@@ -99,12 +99,64 @@ function trimmedMedianAndIqr(values, trimFraction = 0.10) {
   return { median: Math.round(med * 10000) / 10000, iqr: Math.round((q3 - q1) * 10000) / 10000 };
 }
 
+const LANDING_HTML = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarnessDrift Shared Drift Index</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 760px; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.55; color: #1d1d1f; background: #fff; }
+  h1 { font-size: 1.7rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; background: #f2f2f4; padding: 0.1em 0.35em; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid #e3e3e6; }
+  .muted { color: #555; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } code { background: #222; } th, td { border-color: #333; } .muted { color: #aaa; } }
+</style>
+</head>
+<body>
+<h1>HarnessDrift Shared Drift Index</h1>
+<p class="muted">An opt-in, anonymized index that lets HarnessDrift users compare their coding agent's behavior with everyone else's, to answer "is it me or everyone?".</p>
+<p>HarnessDrift is a local-first tool that detects and attributes behavioral drift in coding-agent session logs. The index stores only anonymized aggregate fingerprints: harness, harness version, model, ISO week, session count, and metric medians. It never accepts prompts, code, paths, repository names, or task text, and uploads happen only when a user runs <code>harnessdrift share --yes</code>.</p>
+<p>Results are returned only for groups with at least 5 distinct contributors (k-anonymity), and each metric uses a median with the top and bottom 10% trimmed to limit the effect of outliers.</p>
+
+<h2>API endpoints</h2>
+<table>
+<tr><th>Endpoint</th><th>What it does</th></tr>
+<tr><td><code>GET /v1/health</code></td><td>Health check. Returns <code>{"status":"ok"}</code> with the k-anonymity and trim settings.</td></tr>
+<tr><td><code>GET /v1/world</code></td><td>Aggregate medians for a group. Query parameters: <code>harness</code>, <code>harness_version</code>, <code>model</code>, optional <code>week_bucket</code> (for example <code>2026-W52</code>) and <code>include_demo=0</code> to exclude demo data. Groups below 5 contributors return <code>suppressed_k_anonymity</code>.</td></tr>
+<tr><td><code>POST /v1/share</code></td><td>Submit an anonymized aggregate payload (JSON, schema version 1). Unknown keys are rejected, and each install is capped per day.</td></tr>
+</table>
+<p>Example: <a href="/v1/health">/v1/health</a></p>
+
+<h2>Links</h2>
+<ul>
+<li>Source and free Lite edition: <a href="https://github.com/jmeitz-claw/harnessdrift">github.com/jmeitz-claw/harnessdrift</a></li>
+<li>HarnessDrift Pro: <a href="https://meitzcraft7.gumroad.com/l/fwdmgs">Gumroad</a></li>
+</ul>
+</body>
+</html>
+`;
+
+function landingResponse() {
+  return new Response(LANDING_HTML, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const kMin = parseInt(env.K_ANONYMITY || "5", 10);
     const maxPerDay = parseInt(env.MAX_SUBMISSIONS_PER_INSTALL_PER_DAY || "20", 10);
     const trimFrac = parseFloat(env.TRIM_FRACTION || "0.10");
+
+    if ((request.method === "GET" || request.method === "HEAD") && (url.pathname === "/" || url.pathname === "/index.html")) {
+      return landingResponse();
+    }
 
     if (request.method === "GET" && url.pathname === "/v1/health") {
       return jsonResponse({ status: "ok", k_anonymity: kMin, trim_fraction: trimFrac });
