@@ -20,10 +20,10 @@ Zero dependencies (Python 3.9+ stdlib only). Works with Claude Code, Codex CLI (
 
 ## Install
 
-PyPI is not live yet. Install this release from GitHub:
+Install from [PyPI](https://pypi.org/project/harnessdrift/):
 
 ```bash
-pip install git+https://github.com/jmeitz-claw/harnessdrift.git@v1.1.0
+pip install harnessdrift
 ```
 
 ## Quickstart
