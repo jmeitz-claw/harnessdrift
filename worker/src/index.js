@@ -134,6 +134,7 @@ const LANDING_HTML = `<!doctype html>
 <h2>Links</h2>
 <ul>
 <li>Source and free Lite edition: <a href="https://github.com/jmeitz-claw/harnessdrift">github.com/jmeitz-claw/harnessdrift</a></li>
+<li>PyPI: <a href="https://pypi.org/project/harnessdrift/">pip install harnessdrift</a></li>
 <li>HarnessDrift Pro: <a href="https://meitzcraft7.gumroad.com/l/fwdmgs">Gumroad</a></li>
 </ul>
 </body>
